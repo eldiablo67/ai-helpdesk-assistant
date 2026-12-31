@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help Desk Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">IT</div>
+        <div>
+          <h1>Help Desk Assistant</h1>
+          <p>Answers from the IT help docs</p>
+        </div>
+      </div>
+      <span class="status {{ 'ok' if ai_ready else '' }}">
+        {{ 'AI connected' if ai_ready else 'Search mode (add API key for AI)' }}
+      </span>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="chat-card">
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon" aria-hidden="true">IT</div>
+          <h2>How can I help?</h2>
+          <p>Pick a question below, or type your own. I only answer from the IT help docs.</p>
+          <div class="suggestion-grid" id="welcome-suggestions">
+            {% for q in sample_questions %}
+            <button type="button" class="suggestion-card">
+              <span>{{ q }}</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="suggestions" id="suggestions">
+        {% for q in sample_questions %}
+        <button type="button" class="suggestion">{{ q }}</button>
+        {% endfor %}
+      </div>
+
+      <form id="chat-form" class="composer" autocomplete="off">
+        <input id="question" name="question" type="text" maxlength="500"
+               placeholder="Type your question..." aria-label="Your question" />
+        <button type="submit" id="send-btn">Send</button>
+      </form>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Help docs loaded</h2>
+        <ul class="doc-list">
+          {% for title in doc_titles %}
+          <li>{{ title }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>Your question is matched to the best help docs.</li>
+          <li>The AI writes a short answer using only those docs.</li>
+          <li>Each answer shows its source file.</li>
+        </ol>
+        <p class="muted">Add a free Gemini API key in <code>.env</code> to turn on AI answers. Without a key, the app does a keyword search.</p>
+      </section>
+    </aside>
+  </main>
+
+  <script>window.HELPDESK = { aiReady: {{ 'true' if ai_ready else 'false' }} };</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
